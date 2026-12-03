@@ -22,7 +22,7 @@ function authLayout(content) {
 }
 
 function loginView() {
-  app.innerHTML = authLayout(`<form class="form-card" id="login-form"><h2>Iniciar sesión</h2><p class="subtitle">Ingresa con tu cuenta de la clínica.</p><div class="field"><label for="email">Correo</label><input id="email" type="email" placeholder="ana@clinicavida.co" required /></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" placeholder="Tu contraseña" required /></div><div class="field"><label for="role">Entrar como</label><select id="role"><option>Administrador</option><option>Recepción</option><option>Médico</option></select></div><div class="row"><label class="check"><input type="checkbox" /> Recordarme</label><a href="#forgot">¿Olvidaste tu contraseña?</a></div><button class="primary" type="submit">Entrar</button><p class="form-footer">Servicio de la contraseña: clinicavida 2.0</p></form>`);
+  app.innerHTML = authLayout(`<form class="form-card" id="login-form"><h2>Iniciar sesión</h2><p class="subtitle">Ingresa con tu cuenta de la clínica.</p><div class="field"><label for="email">Correo</label><input id="email" type="email" placeholder="ana@clinicavida.co" required /></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" placeholder="Tu contraseña" required /></div><div class="field"><label for="role">Entrar como</label><select id="role"><option>Administrador</option><option>Recepción</option><option>Médico</option></select></div><div class="row"><label class="check"><input type="checkbox" /> Recordarme</label><a href="#forgot">¿Olvidaste tu contraseña?</a></div><button class="primary" type="submit">Entrar</button><p class="form-footer">Usa un correo y una contraseña ficticios.</p></form>`);
   document.querySelector('#login-form').addEventListener('submit', (event) => {
     event.preventDefault();
     if (!event.currentTarget.checkValidity()) { showToast('Completa los campos requeridos.'); return; }
@@ -33,13 +33,13 @@ function loginView() {
 }
 
 function forgotView() {
-  app.innerHTML = authLayout(`<form class="form-card" id="forgot-form"><h2>Restablecer contraseña</h2><p class="subtitle">Te enviaremos un enlace para restablecer tu contraseña.</p><div class="field"><label for="recovery-email">Correo electrónico</label><input id="recovery-email" type="email" placeholder="tu@clinicavida.co" required /></div><button class="primary" type="submit">Enviar enlace</button><div class="row"><span></span><a href="#login">Volver al inicio de sesión</a></div><p class="form-footer">El enlace tendrá una vigencia limitada.</p></form>`);
+  app.innerHTML = authLayout(`<form class="form-card" id="forgot-form"><h2>Restablecer contraseña</h2><p class="subtitle">Ingresa un correo ficticio para ver la confirmación de ejemplo.</p><div class="field"><label for="recovery-email">Correo electrónico</label><input id="recovery-email" type="email" placeholder="tu@clinicavida.co" required /></div><button class="primary" type="submit">Enviar enlace</button><div class="row"><span></span><a href="#login">Volver al inicio de sesión</a></div><p class="form-footer">Usa únicamente un correo de ejemplo.</p></form>`);
   document.querySelector('#forgot-form').addEventListener('submit', (event) => { event.preventDefault(); if (!event.currentTarget.checkValidity()) { showToast('Ingresa un correo válido.'); return; } recoverySuccessView(); });
   document.querySelector('[href="#login"]').addEventListener('click', (event) => { event.preventDefault(); loginView(); });
 }
 
 function recoverySuccessView() {
-  app.innerHTML = authLayout(`<section class="form-card"><h2>Enlace enviado</h2><p class="subtitle">Revisa tu correo electrónico para continuar.</p><div class="success-box">El enlace para restablecer tu contraseña fue enviado correctamente.</div><button class="primary" id="back-login">Volver al inicio de sesión</button><p class="form-footer">Si no recibes el mensaje, revisa la carpeta de spam.</p></section>`);
+  app.innerHTML = authLayout(`<section class="form-card"><h2>Enlace enviado</h2><p class="subtitle">Vista de ejemplo para el flujo de recuperación.</p><div class="success-box">Confirmación de ejemplo. Esta vista muestra cómo se verá el flujo de recuperación.</div><button class="primary" id="back-login">Volver al inicio de sesión</button><p class="form-footer">Demostración visual de recuperación.</p></section>`);
   document.querySelector('#back-login').addEventListener('click', loginView);
 }
 
