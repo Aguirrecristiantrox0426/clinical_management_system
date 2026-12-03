@@ -1,0 +1,66 @@
+name: clinica-vida
+services:
+  db:
+    image: mysql:8.0.46
+    command: ["--skip-log-bin"]
+    environment:
+      MYSQL_DATABASE: clinical_management_system
+      MYSQL_USER: clinic
+      MYSQL_PASSWORD: ${CLINIC_DB_PASSWORD:?Ejecuta tool/scripts/clinica.ps1 preparar}
+      MYSQL_ROOT_PASSWORD: ${CLINIC_DB_ROOT_PASSWORD:?Ejecuta tool/scripts/clinica.ps1 preparar}
+      TZ: America/Bogota
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  api:
+    restart: on-failure
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      CLINIC_DB_URL: jdbc:mysql://db:3306/clinical_management_system?connectionTimeZone=America/Bogota&forceConnectionTimeZoneToSession=true
+      CLINIC_DB_USER: clinic
+      CLINIC_DB_PASSWORD: ${CLINIC_DB_PASSWORD:?Ejecuta tool/scripts/clinica.ps1 preparar}
+      CLINIC_ADMIN_EMAIL: ${CLINIC_ADMIN_EMAIL:?Configura el correo inicial}
+      CLINIC_ADMIN_PASSWORD: ${CLINIC_ADMIN_PASSWORD:?Configura una contraseña inicial}
+      CLINIC_JWT_SECRET: ${CLINIC_JWT_SECRET:?Ejecuta tool/scripts/clinica.ps1 preparar}
+      CLINIC_SMTP_HOST: ${CLINIC_SMTP_HOST:-mail}
+      CLINIC_SMTP_PORT: ${CLINIC_SMTP_PORT:-1025}
+      CLINIC_SMTP_USERNAME: ${CLINIC_SMTP_USERNAME:-}
+      CLINIC_SMTP_PASSWORD: ${CLINIC_SMTP_PASSWORD:-}
+      CLINIC_SMTP_AUTH: ${CLINIC_SMTP_AUTH:-false}
+      CLINIC_SMTP_TLS: ${CLINIC_SMTP_TLS:-false}
+      CLINIC_MAIL_FROM: ${CLINIC_MAIL_FROM:-cuentas@clinicavida.test}
+      CLINIC_PUBLIC_URL: ${CLINIC_PUBLIC_URL:-http://localhost:8086}
+      TZ: America/Bogota
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      start_period: 45s
+      interval: 5s
+      timeout: 4s
+      retries: 25
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:${CLINIC_WEB_PORT:-8086}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+  mail:
+    image: axllent/mailpit:v1.27
+    profiles: ["correo-local"]
+    ports:
+      - "127.0.0.1:${CLINIC_MAIL_PORT:-8026}:8025"
+volumes:
+  mysql-data:
