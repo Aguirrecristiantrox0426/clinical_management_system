@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: ${CLINIC_DB_URL}
+    username: ${CLINIC_DB_USER}
+    password: ${CLINIC_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    connect-retries: 5
+  mail:
+    host: ${CLINIC_SMTP_HOST:}
+    port: ${CLINIC_SMTP_PORT:1025}
+    username: ${CLINIC_SMTP_USERNAME:}
+    password: ${CLINIC_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${CLINIC_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${CLINIC_SMTP_TLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+server:
+  error:
+    include-message: never
+clinic:
+  jwt-secret: ${CLINIC_JWT_SECRET}
+  bootstrap-email: ${CLINIC_ADMIN_EMAIL:}
+  bootstrap-password: ${CLINIC_ADMIN_PASSWORD:}
+  public-url: ${CLINIC_PUBLIC_URL:http://localhost:8086}
+  mail-from: ${CLINIC_MAIL_FROM:cuentas@clinicavida.test}
+  zone: ${CLINIC_ZONE:America/Bogota}
+management:
+  endpoints.web.exposure.include: health
+  health.mail.enabled: false
+springdoc:
+  swagger-ui.path: /swagger-ui.html
